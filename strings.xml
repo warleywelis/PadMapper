@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">PadMapper</string>
+    <string name="service_description">Converte botões e analógicos do controle Bluetooth em toques na tela do jogo ativo. Usa o gesto de acessibilidade apenas para injetar toques e a leitura de teclas do controle; nada sai do aparelho.</string>
+</resources>

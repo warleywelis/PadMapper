@@ -1,0 +1,2 @@
+-keep class app.padmapper.MapperService { *; }
+-keep class app.padmapper.MainActivity { *; }
