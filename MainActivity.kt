@@ -150,7 +150,8 @@ class MainActivity : Activity() {
             else -> "${p.label}  •  ${p.genre.name.lowercase()}  •  " + (if (p.auto) "perfil automático" else "perfil editado") +
                 (if (s.paused) "  •  PAUSADO" else "")
         }
-        tvInput.text = "Última entrada: " + MapperService.lastInput.ifEmpty { "—" }
+        tvInput.text = "Última entrada: " + MapperService.lastInput.ifEmpty { "—" } +
+            "\nJanela: " + MapperService.lastWindow.ifEmpty { "—" }
 
         val pads = s?.pads ?: Controllers.all()
         val sig = pads.joinToString("|") { "${it.id}${it.name}" }
