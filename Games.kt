@@ -73,8 +73,40 @@ object AutoMapper {
     private val joyL = StickCfg(Side.LEFT, Role.JOYSTICK, 0.14f, 0.70f, 0.14f)
     private val camR = StickCfg(Side.RIGHT, Role.CAMERA, 0.70f, 0.42f, 0.28f)
 
-    fun forPackage(pm: PackageManager, pkg: String): Profile =
-        build(pkg, Games.label(pm, pkg), Games.genreOf(pkg))
+    fun forPackage(pm: PackageManager, pkg: String): Profile = generate(pkg, Games.label(pm, pkg))
+
+    /** Perfil calibrado para o jogo (se existir) ou o modelo do gênero. */
+    fun generate(pkg: String, label: String): Profile = specific(pkg, label) ?: build(pkg, label, Games.genreOf(pkg))
+
+    /** Free Fire / Free Fire MAX: posições medidas em capturas reais da HUD (2576x1159, paisagem). */
+    private fun specific(pkg: String, label: String): Profile? {
+        if (pkg != "com.dts.freefireth" && pkg != "com.dts.freefiremax") return null
+        return Profile(
+            pkg, label, Genre.SHOOTER,
+            buttons = listOf(
+                b(K.KEYCODE_BUTTON_R2, 0.837f, 0.729f),   // atirar
+                b(K.KEYCODE_BUTTON_R1, 0.837f, 0.729f),   // atirar (alternativo)
+                b(K.KEYCODE_BUTTON_A, 0.930f, 0.693f),    // pular
+                b(K.KEYCODE_BUTTON_B, 0.908f, 0.891f),    // agachar
+                b(K.KEYCODE_BUTTON_X, 0.830f, 0.117f),    // recarregar
+                b(K.KEYCODE_BUTTON_Y, 0.730f, 0.490f),    // usar / pular do avião / pousar
+                b(K.KEYCODE_BUTTON_L1, 0.082f, 0.645f),   // kit médico
+                b(K.KEYCODE_BUTTON_L2, 0.617f, 0.626f),   // item de arremesso / habilidade
+                b(K.KEYCODE_BUTTON_THUMBL, 0.175f, 0.431f), // correr
+                b(K.KEYCODE_BUTTON_THUMBR, 0.934f, 0.211f), // punhos
+                b(K.KEYCODE_DPAD_UP, 0.833f, 0.211f),     // arma 1
+                b(K.KEYCODE_DPAD_RIGHT, 0.883f, 0.211f),  // arma 2
+                b(K.KEYCODE_DPAD_DOWN, 0.817f, 0.925f),   // deitar
+                b(K.KEYCODE_DPAD_LEFT, 0.082f, 0.539f),   // mochila
+                b(K.KEYCODE_BUTTON_START, 0.944f, 0.021f), // configurações
+                b(K.KEYCODE_BUTTON_SELECT, 0.102f, 0.134f) // mapa
+            ),
+            sticks = listOf(
+                StickCfg(Side.LEFT, Role.JOYSTICK, 0.175f, 0.751f, 0.11f),
+                StickCfg(Side.RIGHT, Role.CAMERA, 0.55f, 0.38f, 0.22f)
+            )
+        )
+    }
 
     fun build(pkg: String, label: String, genre: Genre): Profile = when (genre) {
         Genre.SHOOTER -> Profile(
