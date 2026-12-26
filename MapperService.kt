@@ -19,6 +19,7 @@ class MapperService : AccessibilityService() {
     companion object {
         @Volatile var instance: MapperService? = null
         @Volatile var lastInput: String = ""
+        @Volatile var lastWindow: String = ""
     }
 
     lateinit var store: Store
@@ -89,6 +90,7 @@ class MapperService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
+        lastWindow = pkg + " " + (event.className ?: "")
         if (pkg == packageName || pkg in imePkgs || Games.isNoise(pkg)) return
         // Diálogos/popups/janelas flutuantes têm className do framework; só atividades reais trocam o "jogo atual".
         val cn = event.className?.toString().orEmpty()
@@ -102,7 +104,11 @@ class MapperService : AccessibilityService() {
         val saved = store.profile(pkg)
         if (saved == null && pkg in Games.nativePad) { currentPkg = null; applyProfile(null); return }
         val isGame = saved != null || Games.isGame(packageManager, pkg)
-        if (!isGame) { currentPkg = null; applyProfile(null); return }
+        if (!isGame) {
+            // Sobreposições do sistema (Game Turbo/MIUI/Xiaomi) não tiram o jogo do primeiro plano.
+            if (pkg.startsWith("com.miui.") || pkg.startsWith("com.xiaomi.")) return
+            currentPkg = null; applyProfile(null); return
+        }
         currentPkg = pkg
         var p = saved
         if (p == null && store.autoMap) {
@@ -148,7 +154,7 @@ class MapperService : AccessibilityService() {
     private fun updateMotionAndBubble() {
         val mapping = engine.profile
         applyMotionSources(mapping != null && mapping.needsMotion && pads.isNotEmpty())
-        if (currentProfile != null && store.enabled && pads.isNotEmpty()) bubble?.show(paused || engine.profile == null) else bubble?.hide()
+        if (currentProfile != null && store.enabled) bubble?.show(paused || engine.profile == null) else bubble?.hide()
     }
 
     /** Android 14+: recebe os analógicos pelo serviço (eles deixam de ir ao jogo enquanto mapeamos). */
