@@ -202,7 +202,7 @@ class MainActivity : Activity() {
                 setOnCheckedChangeListener { _, on -> store.setDisabled(p.pkg, !on); MapperService.instance?.reload() }
             })
             row.addView(btn("Regerar") {
-                store.save(AutoMapper.build(p.pkg, p.label, Games.genreOf(p.pkg)))
+                store.save(AutoMapper.generate(p.pkg, p.label))
                 MapperService.instance?.reload(); renderProfiles(); toast("Perfil automático recriado")
             })
             row.addView(btn("Apagar") {
@@ -223,7 +223,7 @@ class MainActivity : Activity() {
             .setTitle("Escolha o jogo")
             .setItems(apps.map { it.second }.toTypedArray()) { _, i ->
                 val (pkg, label) = apps[i]
-                store.save(AutoMapper.build(pkg, label, Games.genreOf(pkg)))
+                store.save(AutoMapper.generate(pkg, label))
                 MapperService.instance?.reload(); renderProfiles(); toast("Perfil criado: $label")
             }.show()
     }
