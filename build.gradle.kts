@@ -11,8 +11,18 @@ android {
         applicationId = "app.padmapper"
         minSdk = 26          // StrokeDescription.continueStroke (toques mantidos) exige API 26
         targetSdk = 34
-        versionCode = 1
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "1.0.0"
+    }
+
+    signingConfigs {
+        // Chave fixa (guardada no repositório como keystore.b64): todo APK novo instala por cima do anterior.
+        create("padmapper") {
+            storeFile = file("padmapper.jks")
+            storePassword = "padmapper"
+            keyAlias = "padmapper"
+            keyPassword = "padmapper"
+        }
     }
 
     buildTypes {
@@ -20,8 +30,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Assinado com a chave debug: instalável direto (sideload), sem keystore a gerir.
-            signingConfig = signingConfigs.getByName("debug")
+            // Assinado com a chave fixa do projeto (sideload).
+            signingConfig = signingConfigs.getByName("padmapper")
         }
     }
     compileOptions {

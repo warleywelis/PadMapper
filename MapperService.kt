@@ -54,6 +54,7 @@ class MapperService : AccessibilityService() {
         super.onServiceConnected()
         instance = this
         store = Store(this)
+        AutoMapper.migrate(this)
         touch = TouchEngine(this) { screen() }
         engine = InputEngine(touch) { screen() }
         bubble = Bubble(this)

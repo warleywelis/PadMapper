@@ -12,6 +12,8 @@ import android.os.Looper
  */
 class TouchEngine(private val svc: AccessibilityService, private val screen: () -> IntArray) {
     private class P(var x: Float, var y: Float, var tx: Float, var ty: Float) {
+        val hx = x   // ponto de origem: recomeço limpo se a cadeia de toques for cancelada
+        val hy = y
         var stroke: GestureDescription.StrokeDescription? = null
         var releasing = false
     }
@@ -23,9 +25,14 @@ class TouchEngine(private val svc: AccessibilityService, private val screen: () 
     private var cancelStreak = 0
 
     companion object {
-        const val SEG_MOVING = 16L
-        const val SEG_IDLE = 50L
+        const val SEG_MOVING = 24L
+        const val SEG_IDLE = 60L
         const val TAP_MS = 45L
+
+        // Diagnóstico mostrado na tela inicial do app.
+        @Volatile var okCount = 0
+        @Volatile var cancelCount = 0
+        @Volatile var rejectCount = 0
     }
 
     fun isDown(id: Int): Boolean = ptrs[id]?.let { !it.releasing } ?: false
@@ -108,8 +115,8 @@ class TouchEngine(private val svc: AccessibilityService, private val screen: () 
             val st = try {
                 p.stroke?.continueStroke(path, 0, dur, keep)
                     ?: GestureDescription.StrokeDescription(path, 0, dur, keep)
-            } catch (_: IllegalArgumentException) {
-                null
+            } catch (_: Exception) {
+                try { GestureDescription.StrokeDescription(path, 0, dur, keep) } catch (_: Exception) { null }
             }
             if (st == null) { iter.remove(); continue }
             b.addStroke(st)
@@ -124,6 +131,7 @@ class TouchEngine(private val svc: AccessibilityService, private val screen: () 
         if (ok) {
             inFlight = true
         } else {
+            rejectCount++
             ptrs.clear()   // sistema recusou: evita laço infinito
         }
     }
@@ -132,16 +140,19 @@ class TouchEngine(private val svc: AccessibilityService, private val screen: () 
         override fun onCompleted(gestureDescription: GestureDescription?) {
             inFlight = false
             cancelStreak = 0
+            okCount++
             if (ptrs.isNotEmpty()) dispatch()
         }
 
         override fun onCancelled(gestureDescription: GestureDescription?) {
             inFlight = false
             cancelStreak++
-            // A cadeia de strokes foi quebrada: dedos ativos precisam ser recomeçados do zero.
-            ptrs.values.forEach { it.stroke = null }
+            cancelCount++
+            // Cadeia quebrada: recomeça cada dedo da ORIGEM (ex.: centro do joystick), não da posição atual,
+            // senão o joystick do jogo é "re-centrado" no deslocamento e o personagem não anda.
+            ptrs.values.forEach { it.stroke = null; it.x = it.hx; it.y = it.hy }
             if (cancelStreak > 25) { ptrs.clear(); cancelStreak = 0; return }
-            if (ptrs.isNotEmpty()) h.postDelayed({ dispatch() }, 30)
+            if (ptrs.isNotEmpty()) h.postDelayed({ dispatch() }, 80)
         }
     }
 }

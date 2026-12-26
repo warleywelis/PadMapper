@@ -38,6 +38,7 @@ class MainActivity : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         store = Store(this)
+        AutoMapper.migrate(this)
         val sv = ScrollView(this)
         box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -151,7 +152,8 @@ class MainActivity : Activity() {
                 (if (s.paused) "  •  PAUSADO" else "")
         }
         tvInput.text = "Última entrada: " + MapperService.lastInput.ifEmpty { "—" } +
-            "\nJanela: " + MapperService.lastWindow.ifEmpty { "—" }
+            "\nJanela: " + MapperService.lastWindow.ifEmpty { "—" } +
+            "\nToques: ok ${TouchEngine.okCount} • cancelados ${TouchEngine.cancelCount} • recusados ${TouchEngine.rejectCount}"
 
         val pads = s?.pads ?: Controllers.all()
         val sig = pads.joinToString("|") { "${it.id}${it.name}" }
