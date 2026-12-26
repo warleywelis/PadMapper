@@ -30,7 +30,8 @@ jobs:
             mv AUDITORIA.md docs/ || true
             printf 'plugins {\n    id("com.android.application") version "8.7.3" apply false\n    id("org.jetbrains.kotlin.android") version "2.0.21" apply false\n}\n' > build.gradle.kts
           fi
-          ls -R app | head -40
+      - name: Chave de assinatura fixa
+        run: base64 -d keystore.b64 > app/padmapper.jks
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
